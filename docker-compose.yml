@@ -19,23 +19,19 @@ services:
       - back-tier
 
   setup:
-      build:
-        context: .
-        dockerfile: Dockerfile.setup
-      command: >
-        sh -c "psql -h postgresqldb -U root -d test_db -c 'SELECT 1 FROM flashcards;' >/dev/null 2>&1 || 
-              (psql -h postgresqldb -U root -d test_db -f /opt/setup/create_schema.sql && 
-                psql -h postgresqldb -U root -d test_db -f /opt/setup/populate_schema.sql)"
-      depends_on:
-        postgresqldb:
-          condition: service_healthy
-      networks:
-        - back-tier
+    image: ghcr.io/kuchynkova/sem-setup:v1
+    command: >
+      sh -c "psql -h postgresqldb -U root -d test_db -c 'SELECT 1 FROM flashcards;' >/dev/null 2>&1 || 
+            (psql -h postgresqldb -U root -d test_db -f /opt/setup/create_schema.sql && 
+              psql -h postgresqldb -U root -d test_db -f /opt/setup/populate_schema.sql)"
+    depends_on:
+      postgresqldb:
+        condition: service_healthy
+    networks:
+      - back-tier
 
   backend:
-    build:
-      context: .
-      dockerfile: Dockerfile.backend
+    image: ghcr.io/kuchynkova/sem-backend:v1
     ports:
       - "5005:5000"
     depends_on:
@@ -46,9 +42,7 @@ services:
       - back-tier
 
   frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile.frontend
+    image: ghcr.io/kuchynkova/sem-frontend:v1
     ports:
       - "8080:80"
     depends_on:
@@ -71,7 +65,6 @@ services:
     networks:
       - back-tier
 
-# Zde definujeme samotné sítě
 networks:
   front-tier:
   back-tier:
